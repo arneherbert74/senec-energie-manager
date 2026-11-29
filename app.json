@@ -265,25 +265,54 @@
       },
       "settings": [
         {
-          "id": "ipAddress",
-          "type": "text",
+          "type": "group",
           "label": {
-            "en": "IP Address",
-            "de": "IP-Adresse"
+            "en": "Battery",
+            "de": "Speicher"
           },
-          "placeholder": {
-            "en": "Enter the IP address of your Senec Battery",
-            "de": "Geben Sie die IP-Adresse Ihrer Senec-Batterie ein"
-          },
-          "required": true,
-          "validator": "regex",
-          "regex": "^((25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.){3}(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$"
+          "children": [
+            {
+              "id": "ipAddress",
+              "type": "text",
+              "label": {
+                "en": "IP Address",
+                "de": "IP-Adresse"
+              },
+              "placeholder": {
+                "en": "Enter the IP address of your Senec Battery",
+                "de": "Geben Sie die IP-Adresse Ihrer Senec-Batterie ein"
+              },
+              "required": true,
+              "validator": "regex",
+              "regex": "^((25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.){3}(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$"
+            },
+            {
+              "id": "capacity_kwh",
+              "type": "number",
+              "label": {
+                "en": "Capacity",
+                "de": "Kapazität"
+              },
+              "hint": {
+                "en": "Shown in the grid charging widget. 0 hides it.",
+                "de": "Anzeige im Widget Netzladung. 0 blendet sie aus."
+              },
+              "value": 0,
+              "min": 0,
+              "max": 100,
+              "step": 0.1,
+              "units": {
+                "en": "kWh",
+                "de": "kWh"
+              }
+            }
+          ]
         },
         {
           "type": "group",
           "label": {
-            "en": "Grid charging via switch",
-            "de": "Netzladung per Schalter"
+            "en": "Defaults for the \"On\" switch",
+            "de": "Standardwerte für Schalter „An“"
           },
           "children": [
             {
@@ -339,8 +368,8 @@
               "id": "notify_start",
               "type": "checkbox",
               "label": {
-                "en": "Grid charging started",
-                "de": "Netzladung gestartet"
+                "en": "Charging started",
+                "de": "Laden gestartet"
               },
               "value": true
             },
@@ -348,10 +377,45 @@
               "id": "notify_end",
               "type": "checkbox",
               "label": {
-                "en": "Grid charging ended",
-                "de": "Netzladung beendet"
+                "en": "Charging ended",
+                "de": "Laden beendet"
               },
               "value": true
+            },
+            {
+              "id": "notify_error_info",
+              "type": "label",
+              "label": {
+                "en": "Release errors",
+                "de": "Fehler bei der Freigabe"
+              },
+              "value": "✓",
+              "hint": {
+                "en": "Always reported",
+                "de": "Werden immer gemeldet"
+              }
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "label": {
+            "en": "Automatic charging",
+            "de": "Automatisches Laden"
+          },
+          "children": [
+            {
+              "id": "automation_info",
+              "type": "label",
+              "label": {
+                "en": "Set in",
+                "de": "Einstellen in"
+              },
+              "value": "Homey Flows",
+              "hint": {
+                "en": "Set price limit, PV threshold and main switch as Homey variables; the rules are in your Flow.",
+                "de": "Preisgrenze, PV-Schwelle und Hauptschalter stellst du in Homey unter Variablen ein, die Regeln stehen im Flow „Nachts günstig laden“."
+              }
             }
           ]
         }
@@ -538,7 +602,7 @@
         "en": "SENEC energy flow",
         "de": "SENEC Energiefluss"
       },
-      "height": "112%",
+      "height": "125%",
       "transparent": false,
       "settings": [],
       "api": {
@@ -554,7 +618,7 @@
         "en": "SENEC grid charging",
         "de": "SENEC Netzladung"
       },
-      "height": 300,
+      "height": 450,
       "transparent": false,
       "settings": [],
       "api": {

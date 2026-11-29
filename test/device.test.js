@@ -53,6 +53,8 @@ describe('Speicher-Geraet mit Mock-SENEC', () => {
     const dash = device.getDashboardState();
     assert.equal(dash.live.soc, 42.5);
     assert.equal(dash.charge.defaultTarget, 80);
+    assert.equal(dash.live.stateText, 'Eigenverbrauch');
+    assert.equal(dash.live.autarky, 100);
     assert.equal(homey.app.batteries.has(device), true);
   });
 

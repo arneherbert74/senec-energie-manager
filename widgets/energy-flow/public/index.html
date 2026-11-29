@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <style>
     :root {
-      --pv: #F2C230; --bat: #5B67E8; --grid: #6B7385; --house: #F08A3C; --wb: #2FB8A6;
+      --pv: #F2C230; --bat: #5B67E8; --grid: #3A4150; --house: #F08A3C; --wb: #2FB8A6;
     }
     body { margin: 0; }
     .wrap { display: flex; flex-direction: column; gap: var(--homey-su-2, 8px); }
@@ -16,22 +16,25 @@
     .chip { font-size: var(--homey-font-size-small, 13px); color: var(--homey-text-color-light, #888);
             border: 1px solid var(--homey-line-color, #ccc); border-radius: 999px; padding: 2px 10px; }
     .msg { text-align: center; color: var(--homey-text-color-light, #888); padding: 24px 0; }
-    .ring { fill: none; stroke: var(--homey-line-color, #999); stroke-width: 2; }
+    .title { margin: 0; font-size: 15px; font-weight: 600; color: var(--homey-text-color, #222); }
+    .ring { fill: none; stroke: #8A93A5; stroke-width: 2; }
+    .ring.on { stroke: var(--wb); }
+    .idle { stroke: #8A93A5; stroke-width: 2; stroke-dasharray: 4 6; stroke-linecap: round; opacity: 0.6; }
+    .band { stroke-opacity: 0.35; stroke-linecap: round; }
+    .arrows path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .arrows { animation: run 1s linear infinite; }
+    @keyframes run { from { transform: translateX(0); } to { transform: translateX(30px); } }
+    @media (prefers-reduced-motion: reduce) { .arrows { animation: none; } }
     .wbtext { fill: var(--homey-text-color, #222); }
   </style>
 </head>
 <body class="homey-widget">
   <div class="wrap">
+    <h2 class="title" data-t="widget.title_flow">Energiefluss</h2>
     <div id="msg" class="msg" hidden></div>
     <svg id="flow" viewBox="0 0 340 340" role="img" aria-label="Energiefluss">
-      <g stroke-linecap="round">
-        <line id="l-pv" x1="170" y1="170" x2="170" y2="62" stroke="var(--pv)"></line>
-        <line id="l-bat" x1="170" y1="170" x2="282" y2="140" stroke="var(--bat)"></line>
-        <line id="l-grid" x1="170" y1="170" x2="58" y2="140" stroke="var(--grid)"></line>
-        <line id="l-house" x1="170" y1="170" x2="242" y2="276" stroke="var(--house)"></line>
-        <line id="l-wb" x1="170" y1="170" x2="98" y2="276" stroke="var(--wb)"></line>
-      </g>
-      <circle cx="170" cy="170" r="12" fill="var(--grid)" opacity="0.5"></circle>
+      <g id="flows"></g>
+      <circle cx="170" cy="170" r="14" fill="var(--grid)"></circle>
 
       <circle cx="170" cy="58" r="50" fill="var(--pv)"></circle>
       <text x="170" y="40" text-anchor="middle" class="lbl" fill="#1A1500" data-t="widget.pv">PV</text>
@@ -54,13 +57,14 @@
       <text x="242" y="304" text-anchor="middle" class="sub" fill="#1E0E00">kW</text>
 
       <g id="wb">
-        <circle cx="98" cy="276" r="49" class="ring" stroke="var(--wb)"></circle>
+        <circle id="ring-wb" cx="98" cy="276" r="49" class="ring"></circle>
         <text x="98" y="258" text-anchor="middle" class="lbl wbtext" data-t="widget.wallbox">Wallbox</text>
         <text id="v-wb" x="98" y="286" text-anchor="middle" class="val wbtext">–</text>
         <text id="s-wb" x="98" y="304" text-anchor="middle" class="sub wbtext">kW</text>
       </g>
     </svg>
     <div class="chips">
+      <span id="c-aut" class="chip" hidden></span>
       <span id="c-state" class="chip">–</span>
       <span id="c-age" class="chip" hidden></span>
     </div>
@@ -79,17 +83,53 @@
       const lang = (navigator.language || 'de').slice(0, 2);
       const kw = (w) => (w === null || w === undefined ? '–'
         : (Math.abs(w) / 1000).toLocaleString(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 }));
-      const width = (w) => {
-        if (w === null || w === undefined || Math.abs(w) < 50) return 1.5;
-        return Math.min(8, 2 + Math.abs(w) / 600);
-      };
       const set = (id, text) => { document.getElementById(id).textContent = text; };
-      const line = (id, w) => {
-        const el = document.getElementById(id);
-        el.setAttribute('stroke-width', width(w));
-        el.setAttribute('opacity', w && Math.abs(w) >= 50 ? '0.7' : '0.25');
-        el.setAttribute('stroke-dasharray', w && Math.abs(w) >= 50 ? '' : '3 6');
+      const unit = (label) => (`kW · ${label}`.length <= 14 ? `kW · ${label}` : label);
+      const IDLE_W = 50;
+      const CENTER = [170, 170];
+      const FLOWS = {
+        pv: { at: [170, 58], band: '#F2C230', arrow: '#F2C230' },
+        bat: { at: [282, 140], band: '#7C88FF', arrow: '#9AA8FF' },
+        grid: { at: [58, 140], band: '#8A93A5', arrow: '#8A93A5' },
+        house: { at: [242, 276], band: '#F08A3C', arrow: '#F08A3C' },
+        // Kreis ist nicht gefuellt: Band endet am Rand
+        wb: { at: [130, 229], band: '#2FB8A6', arrow: '#2FB8A6' },
       };
+      const drawn = {};
+      // toCenter: fliesst positive Leistung vom Kreis zur Mitte? Breite und Tempo folgen der Leistung.
+      function flow(id, power, toCenter) {
+        const f = FLOWS[id];
+        const active = typeof power === 'number' && Math.abs(power) >= IDLE_W;
+        const kwAbs = active ? Math.min(8, Math.round(Math.abs(power) / 100) / 10) : 0;
+        const inward = active && (power > 0) === toCenter;
+        // nur bei Aenderung neu zeichnen, sonst springen die Pfeile bei jeder Abfrage
+        const key = `${active}|${kwAbs}|${inward}`;
+        if (drawn[id] === key) return;
+        drawn[id] = key;
+        let g = document.getElementById(`f-${id}`);
+        if (!g) {
+          document.getElementById('flows').insertAdjacentHTML('beforeend', `<g id="f-${id}"></g>`);
+          g = document.getElementById(`f-${id}`);
+        }
+        const [x1, y1] = inward ? f.at : CENTER;
+        const [x2, y2] = inward ? CENTER : f.at;
+        if (!active) {
+          g.innerHTML = `<line class="idle" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"></line>`;
+          return;
+        }
+        const len = Math.hypot(x2 - x1, y2 - y1);
+        const angle = Math.atan2(y2 - y1, x2 - x1) * (180 / Math.PI);
+        const bandWidth = Math.min(16, 2.3 + 2.4 * kwAbs);
+        const h = Math.min(9, 5 + 0.7 * kwAbs);
+        const w = Math.min(4, 1.9 + 0.36 * kwAbs);
+        const dur = 30 / (23 + 3.9 * kwAbs);
+        let arrows = '';
+        for (let x = -30; x < len; x += 30) arrows += `<path d="M${x + 5},${-h} l${h},${h} l${-h},${h}"></path>`;
+        g.innerHTML = `<clipPath id="c-${id}"><rect x="0" y="-14" width="${len}" height="28"></rect></clipPath>`
+          + `<line class="band" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${f.band}" stroke-width="${bandWidth}"></line>`
+          + `<g transform="translate(${x1} ${y1}) rotate(${angle})"><g clip-path="url(#c-${id})">`
+          + `<g class="arrows" stroke="${f.arrow}" stroke-width="${w}" style="animation-duration:${dur.toFixed(2)}s">${arrows}</g></g></g>`;
+      }
       const msg = (text) => {
         const el = document.getElementById('msg');
         el.hidden = !text;
@@ -112,34 +152,62 @@
 
         set('v-pv', kw(s.pvPower));
         set('v-bat', kw(s.batteryPower));
-        const batDir = s.batteryPower > 50 ? t('widget.charging', 'lädt') : s.batteryPower < -50 ? t('widget.discharging', 'entlädt') : '';
-        set('s-bat', `${Math.round(s.soc)} %${batDir ? ` · ${batDir}` : ''}`);
+        set('s-bat', `kW · ${Math.round(s.soc)} %`);
         set('v-grid', kw(s.gridPower));
-        set('s-grid', s.gridPower > 50 ? t('widget.import', 'Bezug') : s.gridPower < -50 ? t('widget.export', 'Einspeisung') : 'kW');
+        let gridDir = t('widget.idle', 'ruhig');
+        if (s.gridPower >= IDLE_W) gridDir = t('widget.import', 'Bezug');
+        if (s.gridPower <= -IDLE_W) gridDir = t('widget.export', 'Einspeisung');
+        set('s-grid', s.gridPower === null ? 'kW' : unit(gridDir));
         set('v-house', kw(s.housePower));
 
         const wb = s.wallbox;
         document.getElementById('wb').style.display = wb ? '' : 'none';
-        document.getElementById('l-wb').style.display = wb ? '' : 'none';
         if (wb) {
           set('v-wb', kw(wb.power));
-          set('s-wb', wb.connected ? t('widget.ev_connected', 'Auto da') : t('widget.ev_free', 'frei'));
-          line('l-wb', wb.power);
+          set('s-wb', unit(wb.connected ? t('widget.ev_connected', 'Auto da') : t('widget.ev_free', 'frei')));
         }
-        line('l-pv', s.pvPower);
-        line('l-bat', s.batteryPower);
-        line('l-grid', s.gridPower);
-        line('l-house', s.housePower);
+        // Veraltete Werte nicht als laufenden Fluss zeigen
+        const p = (w) => (data.available ? w : null);
+        flow('pv', p(s.pvPower), true);
+        flow('bat', p(s.batteryPower), false);
+        flow('grid', p(s.gridPower), true);
+        flow('house', p(s.housePower), false);
+        if (wb) flow('wb', p(wb.power), false);
+        const wbFlow = document.getElementById('f-wb');
+        if (wbFlow) wbFlow.style.display = wb ? '' : 'none';
+        document.getElementById('ring-wb').classList.toggle('on', !!wb && p(wb.power) >= IDLE_W);
 
-        set('c-state', data.charge && data.charge.statusText ? data.charge.statusText : '–');
+        const aut = document.getElementById('c-aut');
+        aut.hidden = typeof s.autarky !== 'number';
+        if (!aut.hidden) aut.textContent = t('widget.autarky', `Autarkie ${s.autarky} %`, { percent: s.autarky });
+        set('c-state', s.stateText
+          ? t('widget.senec_state', `SENEC: ${s.stateText}`, { state: s.stateText })
+          : (data.charge && data.charge.statusText) || '–');
         const age = Math.round((Date.now() - s.at) / 1000);
         const ageEl = document.getElementById('c-age');
         ageEl.hidden = age < 30;
         ageEl.textContent = t('widget.age', `vor ${age} s`, { seconds: age });
+        fitHeight();
       }
 
-      refresh().finally(() => Homey.ready());
-      setInterval(refresh, 5000);
+      // Hoehe an den Inhalt anpassen: die Kennzeichen unten brechen je nach Breite um.
+      let lastHeight = 0;
+      function fitHeight() {
+        const pad = parseFloat(getComputedStyle(document.body).paddingBottom) || 0;
+        const h = Math.ceil(document.querySelector('.wrap').getBoundingClientRect().bottom + window.scrollY + pad);
+        if (h !== lastHeight && typeof Homey.setHeight === 'function') {
+          lastHeight = h;
+          Homey.setHeight(h);
+        }
+      }
+      window.addEventListener('resize', fitHeight);
+
+      refresh().finally(() => {
+        Homey.ready();
+        lastHeight = 0;
+        fitHeight();
+      });
+      setInterval(refresh, 3000);
     }
   </script>
 </body>

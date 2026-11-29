@@ -5,8 +5,12 @@
   <style>
     body { margin: 0; }
     .wrap { display: flex; flex-direction: column; gap: 12px; }
-    .top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-    .soc { font-size: 36px; font-weight: 700; color: var(--homey-text-color, #222); }
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .level { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; }
+    .title { margin: 0; font-size: 15px; font-weight: 600; color: var(--homey-text-color, #222); }
+    .info { margin: 0; font-size: 13px; line-height: 1.5; border-radius: 10px; padding: 10px 12px;
+            background: rgba(128, 138, 160, 0.14); color: var(--homey-text-color, #222); }
+    .soc { font-size: 44px; line-height: 1.1; font-weight: 700; color: var(--homey-text-color, #222); }
     .of { font-size: var(--homey-font-size-small, 13px); color: var(--homey-text-color-light, #777); }
     .pill { font-size: var(--homey-font-size-small, 13px); font-weight: 600; border-radius: 999px; padding: 3px 10px;
             border: 1px solid var(--homey-line-color, #ccc); color: var(--homey-text-color, #222); white-space: nowrap; }
@@ -18,8 +22,8 @@
     dl { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; }
     dt { font-size: 12px; color: var(--homey-text-color-light, #777); }
     dd { margin: 2px 0 0; font-size: var(--homey-font-size-small, 14px); font-weight: 600; color: var(--homey-text-color, #222); }
-    .buttons { display: flex; gap: 8px; }
-    button { flex: 1 1 0; min-height: 44px; border-radius: 10px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+    .buttons { display: flex; flex-wrap: wrap; gap: 10px; }
+    button { flex: 1 1 auto; min-height: 44px; padding: 0 18px; border-radius: 10px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
     #start { background: #5B67E8; color: #fff; border: 0; }
     #release { background: transparent; color: var(--homey-text-color, #222); border: 1px solid var(--homey-line-color, #ccc); }
     button:disabled { opacity: 0.4; cursor: default; }
@@ -30,16 +34,18 @@
 <body class="homey-widget">
   <div class="wrap">
     <div class="top">
-      <div><span id="soc" class="soc">–</span> <span id="of" class="of"></span></div>
+      <h2 class="title" data-t="widget.title_charge">Netzladung</h2>
       <span id="status" class="pill">–</span>
     </div>
+    <div class="level"><span id="soc" class="soc">–</span><span id="of" class="of"></span></div>
     <div class="bar" aria-hidden="true"><div id="fill" class="fill"></div><div id="target" class="target"></div></div>
     <dl>
-      <div><dt data-t="widget.max_duration">Höchstdauer</dt><dd id="dur">–</dd></div>
+      <div><dt id="durlabel">Höchstdauer</dt><dd id="dur">–</dd></div>
       <div><dt data-t="widget.started_by">Gestartet von</dt><dd id="src">–</dd></div>
       <div><dt data-t="widget.last_charge">Letzte Ladung</dt><dd id="last">–</dd></div>
       <div><dt data-t="widget.duration">Dauer</dt><dd id="lastdur">–</dd></div>
     </dl>
+    <p class="info" data-t="widget.info">Wann automatisch geladen wird, entscheiden die Homey-Flows. Diese Kachel zeigt nur, was der Speicher tut.</p>
     <div class="buttons">
       <button id="start" type="button">–</button>
       <button id="release" type="button" data-t="widget.release">Freigeben</button>
@@ -62,8 +68,8 @@
       let armed = false;
       let armTimer = null;
 
-      const note = (text, isErr) => { $('note').textContent = text || ''; $('note').className = isErr ? 'note err' : 'note'; };
-      const day = (ts) => new Date(ts).toLocaleString(lang, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+      const note = (text, isErr) => { $('note').textContent = text || ''; $('note').className = isErr ? 'note err' : 'note'; fitHeight(); };
+      const day = (ts) => new Date(ts).toLocaleDateString(lang, { day: '2-digit', month: '2-digit' });
 
       function render() {
         if (!state || !state.configured) { note(t('widget.no_device', 'Kein SENEC-Speicher eingerichtet'), true); return; }
@@ -72,11 +78,16 @@
         const soc = s ? Math.round(s.soc) : null;
         const target = c.active ? c.target : c.defaultTarget;
         $('soc').textContent = soc === null ? '–' : `${soc} %`;
-        $('of').textContent = t('widget.target', `Ziel ${target} %`, { target });
+        const targetText = c.active
+          ? t('widget.target', `Ziel ${target} %`, { target })
+          : t('widget.default_target', `Standardziel ${target} %`, { target });
+        const kwh = state.capacityKwh && state.capacityKwh.toLocaleString(lang);
+        $('of').textContent = kwh ? `${t('widget.of_capacity', `von ${kwh} kWh`, { kwh })} · ${targetText}` : targetText;
         $('fill').style.width = `${soc || 0}%`;
         $('target').style.left = `calc(${target}% - 1px)`;
         $('status').textContent = c.statusText || '–';
         $('status').className = c.state === 'RELEASING' ? 'pill warn' : (c.active || c.foreignActive) ? 'pill on' : 'pill';
+        $('durlabel').textContent = c.active ? t('widget.remaining', 'Restzeit') : t('widget.max_duration', 'Höchstdauer');
         $('dur').textContent = `${c.active ? Math.ceil((c.remainingMs || 0) / 60000) : c.defaultMinutes} min`;
         $('src').textContent = c.active && c.lastStart ? t(`source.${c.lastStart.source}`, c.lastStart.source) : '–';
         $('last').textContent = c.lastEnded ? `${day(c.lastEnded.at)} · ${t(`reasons.${c.lastEnded.reason}`, c.lastEnded.reason)}` : '–';
@@ -98,7 +109,7 @@
       let lastHeight = 0;
       function fitHeight() {
         const pad = parseFloat(getComputedStyle(document.body).paddingBottom) || 0;
-        const h = Math.ceil(document.querySelector('.wrap').getBoundingClientRect().bottom + pad);
+        const h = Math.ceil(document.querySelector('.wrap').getBoundingClientRect().bottom + window.scrollY + pad);
         if (h !== lastHeight && typeof Homey.setHeight === 'function') {
           lastHeight = h;
           Homey.setHeight(h);

@@ -3,7 +3,8 @@
 const Homey = require('homey');
 const { LalaClient } = require('../../lib/LalaClient');
 const { ForceChargeSession, clampTarget, clampMinutes } = require('../../lib/ForceChargeSession');
-const { POLL_REQUEST, parsePoll } = require('../../lib/senecData');
+const { POLL_REQUEST, parsePoll, autarky } = require('../../lib/senecData');
+const { stateText } = require('../../lib/senecStates');
 const { statusKey, switchOn } = require('../../lib/chargeText');
 
 const SESSION_STORE_KEY = 'forceChargeSession';
@@ -192,7 +193,13 @@ class SenecDevice extends Homey.Device {
   getDashboardState() {
     const snap = this.session.snapshot();
     return {
-      live: this.lastStatus,
+      live: this.lastStatus && {
+        ...this.lastStatus,
+        autarky: autarky(this.lastStatus),
+        // Statusnamen gibt es nur auf Deutsch; sonst zeigt das Widget den Status der Netzladung
+        stateText: this.homey.i18n.getLanguage() === 'de' ? stateText(this.lastStatus.statState) : null,
+      },
+      capacityKwh: this.getSetting('capacity_kwh') || null,
       available: this.getAvailable(),
       charge: {
         ...snap,

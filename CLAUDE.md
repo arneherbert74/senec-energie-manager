@@ -27,7 +27,7 @@ Homey app (SDK v3, Homey Compose) for SENEC batteries. Reads the battery locally
 - `drivers/senec-battery/device.js` – wires polling (3 s, backoff to 60 s), session (store key `forceChargeSession`), capability `onoff` + custom `force_charge_status`, notifications, warnings, dashboard state. Emits `senec-data` on the app for the solar/grid/consumption devices.
 - `drivers/senec-battery/driver.js` – registers flow cards `force_charge_start`, `force_charge_release`, `force_charge_active`; device triggers `force_charge_ended`.
 - `app.js` – registry of the battery device, data and actions for widgets.
-- `widgets/energy-flow`, `widgets/grid-charge` – dashboard widgets, polling their `api.js` every 5 s.
+- `widgets/energy-flow`, `widgets/grid-charge` – dashboard widgets, polling their `api.js` (`energy-flow` every 3 s, `grid-charge` every 5 s).
 
 ## Rules
 

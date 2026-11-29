@@ -113,6 +113,7 @@ function createHomey() {
     triggers,
     sent,
     __: translate,
+    i18n: { getLanguage: () => 'de' },
     // Polling und Tick ruft der Test selbst auf; lange Timer feuern nie.
     setTimeout(fn, ms) {
       if (ms >= 3000) return { never: true };

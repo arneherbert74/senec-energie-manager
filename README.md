@@ -82,7 +82,7 @@ Start und Ende lassen sich in den Geräteeinstellungen abschalten.
 
 | Widget | Inhalt |
 |---|---|
-| SENEC Energiefluss | PV, Speicher, Netz, Haus und Wallbox als Kreise mit Flusslinien, wie in der SENEC-App |
+| SENEC Energiefluss | PV, Speicher, Netz, Haus und Wallbox als Kreise, laufende Pfeile zeigen Richtung und Stärke des Flusses, dazu Autarkie und SENEC-Status |
 | SENEC Netzladung | Ladestand mit Ziel, Status, Restzeit, letzte Ladung, Knöpfe „Jetzt laden“ (mit Bestätigung) und „Freigeben“ |
 
 ### Geräteeinstellungen (Senec-Batterie)

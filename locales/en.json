@@ -92,8 +92,6 @@
     "grid": "Grid",
     "house": "House",
     "wallbox": "Wallbox",
-    "charging": "charging",
-    "discharging": "discharging",
     "import": "import",
     "export": "export",
     "ev_connected": "car plugged in",
@@ -104,12 +102,21 @@
     "no_data": "No readings yet",
     "unreachable": "SENEC not reachable",
     "target": "target __target__ %",
-    "max_duration": "Max. duration / left",
+    "max_duration": "Max. duration",
     "started_by": "Started by",
     "last_charge": "Last charge",
     "duration": "Duration",
     "start": "Charge now · __target__ %, __minutes__ min",
     "confirm": "Tap again to start",
-    "release": "Release"
+    "release": "Release",
+    "title_flow": "Energy flow",
+    "title_charge": "Grid charging",
+    "idle": "idle",
+    "autarky": "Self-sufficiency __percent__ %",
+    "senec_state": "SENEC: __state__",
+    "of_capacity": "of __kwh__ kWh",
+    "default_target": "default target __target__ %",
+    "remaining": "Time left",
+    "info": "Homey Flows decide when to charge automatically. This tile only shows what the battery is doing."
   }
 }

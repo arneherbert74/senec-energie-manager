@@ -3,10 +3,30 @@
 const { test, describe } = require('node:test');
 const assert = require('node:assert/strict');
 
-const { parsePoll, wallboxStateText, POLL_REQUEST } = require('../lib/senecData');
+const {
+  parsePoll, autarky, wallboxStateText, POLL_REQUEST,
+} = require('../lib/senecData');
 const { stateText } = require('../lib/senecStates');
 const { statusKey, switchOn } = require('../lib/chargeText');
 const { STATES } = require('../lib/ForceChargeSession');
+
+describe('autarky', () => {
+  test('ohne Netzbezug 100 %, auch bei Einspeisung', () => {
+    assert.equal(autarky({ housePower: 1900, gridPower: 0 }), 100);
+    assert.equal(autarky({ housePower: 1900, gridPower: -2000 }), 100);
+    assert.equal(autarky({ housePower: 300, gridPower: 40 }), 100);
+  });
+
+  test('Anteil bei Netzbezug, nie unter 0', () => {
+    assert.equal(autarky({ housePower: 2000, gridPower: 500 }), 75);
+    assert.equal(autarky({ housePower: 400, gridPower: 2900 }), 0);
+  });
+
+  test('ohne Werte nicht berechenbar', () => {
+    assert.equal(autarky({ housePower: null, gridPower: 500 }), null);
+    assert.equal(autarky({ housePower: 0, gridPower: 0 }), null);
+  });
+});
 
 describe('parsePoll', () => {
   // Werte wie am 15.11.2026 vom echten Speicher gelesen (bereits dekodiert)

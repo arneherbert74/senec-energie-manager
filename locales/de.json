@@ -92,8 +92,6 @@
     "grid": "Netz",
     "house": "Haus",
     "wallbox": "Wallbox",
-    "charging": "lädt",
-    "discharging": "entlädt",
     "import": "Bezug",
     "export": "Einspeisung",
     "ev_connected": "Auto da",
@@ -104,12 +102,21 @@
     "no_data": "Noch keine Messwerte",
     "unreachable": "SENEC nicht erreichbar",
     "target": "Ziel __target__ %",
-    "max_duration": "Höchstdauer / Rest",
+    "max_duration": "Höchstdauer",
     "started_by": "Gestartet von",
     "last_charge": "Letzte Ladung",
     "duration": "Dauer",
     "start": "Jetzt laden · __target__ %, __minutes__ min",
     "confirm": "Nochmal tippen zum Starten",
-    "release": "Freigeben"
+    "release": "Freigeben",
+    "title_flow": "Energiefluss",
+    "title_charge": "Netzladung",
+    "idle": "ruhig",
+    "autarky": "Autarkie __percent__ %",
+    "senec_state": "SENEC: __state__",
+    "of_capacity": "von __kwh__ kWh",
+    "default_target": "Standardziel __target__ %",
+    "remaining": "Restzeit",
+    "info": "Wann automatisch geladen wird, entscheiden die Homey-Flows. Diese Kachel zeigt nur, was der Speicher tut."
   }
 }
