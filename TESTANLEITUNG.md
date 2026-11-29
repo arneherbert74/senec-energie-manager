@@ -67,5 +67,5 @@ Lädt der Speicher und die App reagiert nicht:
 ## Bekannt
 
 - Homey CLI auf Windows ARM: Falls `homey` mit einer Meldung zu `sharp` abbricht (z. B. nach einem Update der CLI), im Ordner `%APPDATA%\npm\node_modules\homey` einmal `npm install --no-save sharp@0.34` ausführen.
-- Wallbox-Leistung ist nur mit angeschlossenem, ladendem Auto prüfbar.
+- Wallbox-Leistung am 29.11.2026 mit ladendem Auto bestätigt (11,2 kW). Der SENEC zählt sie nicht zum Hausverbrauch.
 - Preis-Widget (A10) ist nicht gebaut. Erst prüfen, ob es ein fertiges gibt.

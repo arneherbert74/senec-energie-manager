@@ -22,7 +22,16 @@ describe('autarky', () => {
     assert.equal(autarky({ housePower: 400, gridPower: 2900 }), 0);
   });
 
+  test('Wallbox zaehlt zum Verbrauch', () => {
+    // Auto laedt ganz aus dem Netz, Werte vom 29.11.2026
+    assert.equal(autarky({ housePower: 1000, gridPower: 12200, wallbox: { power: 11200 } }), 0);
+    // Auto laedt zur Haelfte mit PV
+    assert.equal(autarky({ housePower: 1000, gridPower: 6000, wallbox: { power: 11000 } }), 50);
+    assert.equal(autarky({ housePower: 1000, gridPower: 500, wallbox: null }), 50);
+  });
+
   test('ohne Werte nicht berechenbar', () => {
+    assert.equal(autarky({ housePower: 1000, gridPower: 500, wallbox: { power: null } }), null);
     assert.equal(autarky({ housePower: null, gridPower: 500 }), null);
     assert.equal(autarky({ housePower: 0, gridPower: 0 }), null);
   });

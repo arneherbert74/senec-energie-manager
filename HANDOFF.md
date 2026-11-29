@@ -323,7 +323,7 @@ Sinnvolle Erweiterung für die Tests: Ladestand während Force-Laden hochzählen
 
 **Nächste Schritte**
 
-1. ~~Test am Homey Pro nach `TESTANLEITUNG.md`~~ — **erledigt 22.11.2026**, Tests 1–14 bestanden. Widget „Netzladung“ passt seine Höhe jetzt dem Inhalt an (war bei 300 px abgeschnitten). PowerShell: `homey.cmd` nutzen oder `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
+1. Test am Homey Pro nach `TESTANLEITUNG.md` — **Tests 1–11 vom Nutzer durchgeführt (22.11.2026)**. **Offen: Neustart-Test 12–14** (App-Neustart, Homey stromlos) und damit die Abnahme der Sicherungen 4 und 6 am Gerät. Widget „Netzladung“ passt seine Höhe jetzt dem Inhalt an (war bei 300 px abgeschnitten), vollständige Anzeige am 29.11.2026 bestätigt. Wallbox-Leistung am 29.11.2026 mit ladendem Auto bestätigt (11,2 kW, nicht im Hausverbrauch enthalten). PowerShell: `homey.cmd` nutzen oder `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
 2. Danach `homey app install`, Branch `force-charge-session` in `main` übernehmen.
 3. Tibber-App und PV Forecast installieren, Variablen und Lade-Flow im Probebetrieb (nur Benachrichtigung) bauen.
 4. Offen: Preis-Widget A10 nur, falls es kein fertiges gibt; prognosebasiertes Laden der SENEC prüfen; Portweiterleitung zum SENEC entfernen.
