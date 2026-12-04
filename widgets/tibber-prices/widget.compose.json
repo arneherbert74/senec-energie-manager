@@ -1,0 +1,38 @@
+{
+  "name": {
+    "en": "Tibber prices",
+    "de": "Tibber-Preise"
+  },
+  "height": 300,
+  "transparent": false,
+  "settings": [
+    {
+      "id": "green_max",
+      "type": "number",
+      "title": {
+        "en": "Green up to (ct/kWh)",
+        "de": "Grün bis (ct/kWh)"
+      },
+      "value": 20,
+      "min": -100,
+      "max": 200
+    },
+    {
+      "id": "yellow_max",
+      "type": "number",
+      "title": {
+        "en": "Yellow up to (ct/kWh), above orange",
+        "de": "Gelb bis (ct/kWh), darüber orange"
+      },
+      "value": 40,
+      "min": -100,
+      "max": 200
+    }
+  ],
+  "api": {
+    "getPrices": {
+      "method": "GET",
+      "path": "/"
+    }
+  }
+}

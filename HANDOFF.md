@@ -191,7 +191,7 @@ Bleibt als Schalter erhalten, aber **an** startet jetzt eine Sitzung mit den Sta
 
 ### Bewusst nicht im Umfang
 
-- **Keine Preislogik in der App.** Die kommt aus der Tibber-App und Homey-Flows.
+- **Keine Preislogik in der App.** Die kommt aus der Tibber-App und Homey-Flows. Ergänzt 04.12.2026: Die App **zeigt** Tibber-Preise an (Berechtigung `homey:app:com.tibber`, App-Schnittstelle der Tibber-App), entscheidet aber nichts danach.
 - **Keine Entladesperre.** Nicht zuverlässig belegt.
 - **Keine Cloud-API** von SENEC — nur lokal.
 - **Keine Store-Veröffentlichung** vorerst; Installation per `homey app install`.

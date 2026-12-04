@@ -117,6 +117,18 @@
     "of_capacity": "von __kwh__ kWh",
     "default_target": "Standardziel __target__ %",
     "remaining": "Restzeit",
-    "info": "Wann automatisch geladen wird, entscheiden die Homey-Flows. Diese Kachel zeigt nur, was der Speicher tut."
+    "info": "Wann automatisch geladen wird, entscheiden die Homey-Flows. Diese Kachel zeigt nur, was der Speicher tut.",
+    "price": "__ct__ ct",
+    "price_range": "Tibber heute __min__–__max__ ct",
+    "prices_title": "Tibber-Preis heute und morgen",
+    "prices_now": "Jetzt",
+    "prices_range": "Heute __min__ bis __max__ ct · günstigste Stunde __min_at__, teuerste __max_at__",
+    "prices_green": "bis __ct__ ct",
+    "prices_yellow": "bis __ct__ ct",
+    "prices_orange": "über __ct__ ct",
+    "prices_tomorrow": "Morgen",
+    "prices_tomorrow_pending": "Preise für morgen gibt es ab etwa 13 Uhr.",
+    "prices_none": "Keine Preise: Ist die Tibber-App installiert und eingerichtet?",
+    "prices_aria": "Strompreis je Stunde, heute und morgen"
   }
 }

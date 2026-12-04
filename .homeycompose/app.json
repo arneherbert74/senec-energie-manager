@@ -18,7 +18,9 @@
     "energy"
   ],
   "brandColor": "#78BE20",
-  "permissions": [],
+  "permissions": [
+    "homey:app:com.tibber"
+  ],
   "images": {
     "small": "/assets/images/small-battery-ai.png",
     "large": "/assets/images/large-battery-ai.png",

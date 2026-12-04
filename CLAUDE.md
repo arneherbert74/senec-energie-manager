@@ -24,10 +24,11 @@ Homey app (SDK v3, Homey Compose) for SENEC batteries. Reads the battery locally
 - `lib/ForceChargeSession.js` – state machine `IDLE → STARTING → ACTIVE → RELEASING → IDLE` with all ten safeguards; clock, sleep, client and store are injected. Every change here needs a test.
 - `lib/senecData.js` – one poll request for energy + wallbox, `parsePoll()`.
 - `lib/senecStates.js`, `lib/chargeText.js` – display texts, switch state.
+- `lib/tibberPrices.js` – Tibber prices for display only, via the Tibber app's API (permission `homey:app:com.tibber`, event `data-update-event`, 15-min refresh). Never used for charge decisions.
 - `drivers/senec-battery/device.js` – wires polling (3 s, backoff to 60 s), session (store key `forceChargeSession`), capability `onoff` + custom `force_charge_status`, notifications, warnings, dashboard state. Emits `senec-data` on the app for the solar/grid/consumption devices.
 - `drivers/senec-battery/driver.js` – registers flow cards `force_charge_start`, `force_charge_release`, `force_charge_active`; device triggers `force_charge_ended`.
-- `app.js` – registry of the battery device, data and actions for widgets.
-- `widgets/energy-flow`, `widgets/grid-charge` – dashboard widgets, polling their `api.js` (`energy-flow` every 3 s, `grid-charge` every 5 s).
+- `app.js` – registry of the battery device, Tibber prices, data and actions for widgets.
+- `widgets/energy-flow`, `widgets/grid-charge`, `widgets/tibber-prices` – dashboard widgets, polling their `api.js` (`energy-flow` every 3 s, `grid-charge` every 5 s, `tibber-prices` every 60 s).
 
 ## Rules
 

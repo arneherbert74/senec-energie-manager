@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    :root { --green: #3FB37F; --yellow: #F2C230; --orange: #F08A3C; }
+    body { margin: 0; }
+    .wrap { display: flex; flex-direction: column; gap: 12px; }
+    .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; }
+    .title { margin: 0; font-size: 15px; font-weight: 600; color: var(--homey-text-color, #222); }
+    .now { margin: 0; font-size: 13px; color: var(--homey-text-color-light, #777); }
+    .now strong { font-size: 15px; color: var(--homey-text-color, #222); }
+    .range { margin: 0; font-size: 13px; color: var(--homey-text-color-light, #777); }
+    .chart { height: 140px; display: flex; align-items: flex-end; gap: 2px;
+             border-bottom: 1px solid var(--homey-line-color, #ccc); }
+    .bar { flex: 1 1 0; min-width: 0; border-radius: 2px 2px 0 0; }
+    .bar.past { opacity: 0.4; }
+    .bar.now { outline: 2px solid var(--homey-text-color, #222); outline-offset: 1px; }
+    .axis { position: relative; height: 14px; font-size: 11px; color: var(--homey-text-color-light, #777); }
+    .axis span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+    .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--homey-text-color-light, #777); }
+    .legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .sw { width: 10px; height: 10px; border-radius: 3px; }
+    .msg { margin: 0; font-size: 13px; line-height: 1.4; color: var(--homey-text-color-light, #777); }
+  </style>
+</head>
+<body class="homey-widget">
+  <div class="wrap">
+    <div class="head">
+      <h2 class="title" data-t="widget.prices_title">Tibber-Preis heute und morgen</h2>
+      <p id="now" class="now"></p>
+    </div>
+    <p id="range" class="range"></p>
+    <div>
+      <div id="chart" class="chart" role="img"></div>
+      <div id="axis" class="axis" aria-hidden="true"></div>
+    </div>
+    <div id="legend" class="legend"></div>
+    <p id="msg" class="msg"></p>
+  </div>
+
+  <script>
+    function onHomeyReady(Homey) {
+      const t = (key, fallback, tokens) => {
+        try {
+          const s = Homey.__(key, tokens);
+          return s && s !== key ? s : fallback;
+        } catch (e) { return fallback; }
+      };
+      document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = t(el.dataset.t, el.textContent); });
+      const $ = (id) => document.getElementById(id);
+      const lang = (navigator.language || 'de').slice(0, 2);
+      const fmt = (ct) => ct.toLocaleString(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+      const hour = (at) => new Date(at).toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' });
+
+      let settings = {};
+      try { settings = Homey.getSettings() || {}; } catch (e) { settings = {}; }
+      const greenMax = Number.isFinite(Number(settings.green_max)) ? Number(settings.green_max) : 20;
+      const yellowMax = Number.isFinite(Number(settings.yellow_max)) ? Number(settings.yellow_max) : 40;
+      const color = (ct) => (ct <= greenMax ? 'var(--green)' : ct <= yellowMax ? 'var(--yellow)' : 'var(--orange)');
+
+      // Legende einmal, mit den eingestellten Grenzen
+      const legend = [
+        ['var(--green)', t('widget.prices_green', `bis ${greenMax} ct`, { ct: greenMax })],
+        ['var(--yellow)', t('widget.prices_yellow', `bis ${yellowMax} ct`, { ct: yellowMax })],
+        ['var(--orange)', t('widget.prices_orange', `über ${yellowMax} ct`, { ct: yellowMax })],
+      ];
+      $('legend').replaceChildren(...legend.map(([c, text]) => {
+        const s = document.createElement('span');
+        const sw = document.createElement('i');
+        sw.className = 'sw';
+        sw.style.background = c;
+        s.append(sw, text);
+        return s;
+      }));
+
+      // Mitternacht des Tages von ts in Ortszeit
+      const dayStart = (ts) => { const d = new Date(ts); d.setHours(0, 0, 0, 0); return d.getTime(); };
+
+      function render(data) {
+        if (!data || !data.available) {
+          $('chart').replaceChildren();
+          $('axis').replaceChildren();
+          $('now').textContent = '';
+          $('range').textContent = '';
+          $('msg').textContent = t('widget.prices_none', 'Keine Preise: Ist die Tibber-App installiert und eingerichtet?');
+          fitHeight();
+          return;
+        }
+        const now = Date.now();
+        const today = dayStart(now);
+        const tomorrowEnd = today + 2 * 86400000 + 3600000; // Zeitumstellung
+        const list = data.prices.filter((p) => p.at >= today && p.at < tomorrowEnd);
+        const hasTomorrow = list.some((p) => dayStart(p.at) > today);
+
+        $('now').innerHTML = '';
+        if (data.current) {
+          const strong = document.createElement('strong');
+          strong.textContent = `${fmt(data.current.ct)} ct/kWh`;
+          $('now').append(`${t('widget.prices_now', 'Jetzt')} `, strong);
+        }
+        $('range').textContent = data.lowest && data.highest
+          ? t('widget.prices_range', `Heute ${fmt(data.lowest.ct)} bis ${fmt(data.highest.ct)} ct · günstigste Stunde ${hour(data.lowest.at)}, teuerste ${hour(data.highest.at)}`, {
+            min: fmt(data.lowest.ct), max: fmt(data.highest.ct), min_at: hour(data.lowest.at), max_at: hour(data.highest.at),
+          })
+          : '';
+
+        const top = Math.max(1, ...list.map((p) => p.ct));
+        const chart = $('chart');
+        chart.setAttribute('aria-label', t('widget.prices_aria', 'Strompreis je Stunde, heute und morgen'));
+        chart.replaceChildren(...list.map((p) => {
+          const bar = document.createElement('div');
+          const isNow = data.current && p.at === data.current.at;
+          bar.className = `bar${p.at + data.interval <= now ? ' past' : ''}${isNow ? ' now' : ''}`;
+          bar.style.height = `${Math.max(2, Math.round((Math.max(0, p.ct) / top) * 100))}%`;
+          bar.style.background = color(p.ct);
+          bar.title = `${hour(p.at)}: ${fmt(p.ct)} ct`;
+          return bar;
+        }));
+
+        // Achse: alle 6 Stunden, Mitternacht von morgen beschriftet
+        const axis = $('axis');
+        axis.replaceChildren();
+        list.forEach((p, i) => {
+          const d = new Date(p.at);
+          if (d.getMinutes() !== 0 || d.getHours() % 6 !== 0) return;
+          const label = document.createElement('span');
+          label.style.left = `${((i + 0.5) / list.length) * 100}%`;
+          const tomorrowMidnight = d.getHours() === 0 && dayStart(p.at) > today;
+          label.textContent = tomorrowMidnight ? t('widget.prices_tomorrow', 'Morgen') : `${d.getHours()}`;
+          axis.append(label);
+        });
+
+        $('msg').textContent = hasTomorrow ? '' : t('widget.prices_tomorrow_pending', 'Preise für morgen gibt es ab etwa 13 Uhr.');
+        fitHeight();
+      }
+
+      async function refresh() {
+        try {
+          render(await Homey.api('GET', '/'));
+        } catch (e) {
+          $('msg').textContent = t('widget.error', 'Keine Verbindung zur App');
+          fitHeight();
+        }
+      }
+
+      let lastHeight = 0;
+      function fitHeight() {
+        const pad = parseFloat(getComputedStyle(document.body).paddingBottom) || 0;
+        const h = Math.ceil(document.querySelector('.wrap').getBoundingClientRect().bottom + window.scrollY + pad);
+        if (h !== lastHeight && typeof Homey.setHeight === 'function') {
+          lastHeight = h;
+          Homey.setHeight(h);
+        }
+      }
+      window.addEventListener('resize', fitHeight);
+
+      refresh().finally(() => {
+        Homey.ready();
+        lastHeight = 0;
+        fitHeight();
+      });
+      setInterval(refresh, 60000);
+    }
+  </script>
+</body>
+</html>

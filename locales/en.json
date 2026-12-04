@@ -117,6 +117,18 @@
     "of_capacity": "of __kwh__ kWh",
     "default_target": "default target __target__ %",
     "remaining": "Time left",
-    "info": "Homey Flows decide when to charge automatically. This tile only shows what the battery is doing."
+    "info": "Homey Flows decide when to charge automatically. This tile only shows what the battery is doing.",
+    "price": "__ct__ ct",
+    "price_range": "Tibber today __min__–__max__ ct",
+    "prices_title": "Tibber price today and tomorrow",
+    "prices_now": "Now",
+    "prices_range": "Today __min__ to __max__ ct · cheapest hour __min_at__, most expensive __max_at__",
+    "prices_green": "up to __ct__ ct",
+    "prices_yellow": "up to __ct__ ct",
+    "prices_orange": "above __ct__ ct",
+    "prices_tomorrow": "Tomorrow",
+    "prices_tomorrow_pending": "Prices for tomorrow are available from about 1 pm.",
+    "prices_none": "No prices: is the Tibber app installed and set up?",
+    "prices_aria": "Electricity price per hour, today and tomorrow"
   }
 }
