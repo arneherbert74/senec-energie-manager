@@ -282,6 +282,7 @@ Sinnvolle Erweiterung für die Tests: Ladestand während Force-Laden hochzählen
 | Frage | Warum wichtig |
 |---|---|
 | ~~Hat das Skript nach 10 min freigegeben oder der SENEC selbst?~~ **Geklärt 15.11.2026: Das Skript hat freigegeben** (Auto-Stopp). Wie lange der SENEC ohne Freigabe von sich aus lädt, ist weiter unbekannt. | Sicherung 7 bleibt nötig, greift aber vermutlich selten |
+| Lokale Statistik (Tages-/Jahreswerte, Zähler im Abschnitt `STATISTIC`) — **geprüft 05.12.2026: Firmware 842 liefert alle Felder als `VARIABLE_NOT_FOUND`.** Ein Verlauf (Monitor) müsste die App ab Installation selbst mitzählen; älterer Verlauf nur über die SENEC-Cloud. Vorerst Homey Energy nutzen | Monitor-Widget zurückgestellt |
 | Was macht der SENEC, wenn er im Force-Laden voll wird — bleibt `SAFE_CHARGE_RUNNING` auf 1? Geht der Status auf 9? | Bestimmt, ob er danach das Haus wieder versorgt, ohne dass wir freigeben |
 | ~~Netzbezug im Force-Laden abends ohne PV~~ **Bestätigt 22.11.2026** am Homey-Test: Netzbezug sichtbar | – |
 | ~~Firmware-Version des V3~~ **842** (Stand 22.11.2026) | Für die Doku und falls sich das Protokoll unterscheidet |
@@ -323,7 +324,7 @@ Sinnvolle Erweiterung für die Tests: Ladestand während Force-Laden hochzählen
 
 **Nächste Schritte**
 
-1. Test am Homey Pro nach `TESTANLEITUNG.md` — **Tests 1–11 vom Nutzer durchgeführt (22.11.2026)**. **Offen: Neustart-Test 12–14** (App-Neustart, Homey stromlos) und damit die Abnahme der Sicherungen 4 und 6 am Gerät. Widget „Netzladung“ passt seine Höhe jetzt dem Inhalt an (war bei 300 px abgeschnitten), vollständige Anzeige am 29.11.2026 bestätigt. Wallbox-Leistung am 29.11.2026 mit ladendem Auto bestätigt (11,2 kW, nicht im Hausverbrauch enthalten). PowerShell: `homey.cmd` nutzen oder `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
+1. Test am Homey Pro nach `TESTANLEITUNG.md` — **Tests 1–11 vom Nutzer durchgeführt (22.11.2026)**. **Neustart-Test 12–14 am 07.12.2026 durchgeführt** (5-min-Frist, abends ohne PV, 2,4 kW Ladeleistung): App-Neustart über `homey api apps restart-app` hat **nicht** freigegeben (Sicherung 6 griff nicht, Ursache offen: vermutlich beendet Homey die App ohne `onUninit` abzuwarten); die Sitzung wurde aus dem Store fortgesetzt und **genau zur Frist freigegeben** (Sicherung 4 und 3 bestätigt). Homey stromlos: nach dem Hochfahren fortgesetzt, Freigabe zur Frist („Zeit abgelaufen“). Folgerung: Maßgeblich ist die Frist, nicht die Freigabe beim Beenden. Widget „Netzladung“ passt seine Höhe jetzt dem Inhalt an (war bei 300 px abgeschnitten), vollständige Anzeige am 29.11.2026 bestätigt. Wallbox-Leistung am 29.11.2026 mit ladendem Auto bestätigt (11,2 kW, nicht im Hausverbrauch enthalten). PowerShell: `homey.cmd` nutzen oder `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
 2. Danach `homey app install`, Branch `force-charge-session` in `main` übernehmen.
 3. Tibber-App und PV Forecast installieren, Variablen und Lade-Flow im Probebetrieb (nur Benachrichtigung) bauen.
 4. Offen: Preis-Widget A10 nur, falls es kein fertiges gibt; prognosebasiertes Laden der SENEC prüfen; Portweiterleitung zum SENEC entfernen.
