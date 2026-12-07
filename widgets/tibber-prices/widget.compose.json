@@ -13,20 +13,31 @@
         "en": "Green up to (ct/kWh)",
         "de": "Grün bis (ct/kWh)"
       },
-      "value": 20,
+      "value": 25,
       "min": -100,
-      "max": 200
+      "max": 300
     },
     {
       "id": "yellow_max",
       "type": "number",
       "title": {
-        "en": "Yellow up to (ct/kWh), above orange",
-        "de": "Gelb bis (ct/kWh), darüber orange"
+        "en": "Yellow up to (ct/kWh)",
+        "de": "Gelb bis (ct/kWh)"
       },
-      "value": 40,
+      "value": 45,
       "min": -100,
-      "max": 200
+      "max": 300
+    },
+    {
+      "id": "orange_max",
+      "type": "number",
+      "title": {
+        "en": "Orange up to (ct/kWh), above red",
+        "de": "Orange bis (ct/kWh), darüber rot"
+      },
+      "value": 65,
+      "min": -100,
+      "max": 300
     }
   ],
   "api": {

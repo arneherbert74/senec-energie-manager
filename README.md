@@ -84,7 +84,7 @@ Start und Ende lassen sich in den Geräteeinstellungen abschalten.
 |---|---|
 | SENEC Energiefluss | PV, Speicher, Netz, Haus und Wallbox als Kreise, laufende Pfeile zeigen Richtung und Stärke des Flusses, dazu Autarkie und SENEC-Status. Mit Tibber-App: aktueller Strompreis beim Netz und Tagesspanne |
 | SENEC Netzladung | Ladestand mit Ziel, Status, Restzeit, letzte Ladung, Knöpfe „Jetzt laden“ (mit Bestätigung) und „Freigeben“ |
-| Tibber-Preise | Stundenpreise heute und morgen als Balken, jetzt, günstigste und teuerste Stunde. Farbgrenzen in den Widget-Einstellungen (Standard grün bis 20 ct, gelb bis 40 ct) |
+| Tibber-Preise | Stundenpreise heute und morgen als Balken, jetzt, günstigste und teuerste Stunde. Farbgrenzen in den Widget-Einstellungen (Standard grün bis 25 ct, gelb bis 45 ct, orange bis 65 ct, darüber rot), gestrichelte Preislinien mit Beschriftung |
 
 Die Preise kommen aus der Tibber-App (Berechtigung `homey:app:com.tibber`, nur Lesen). Die App zeigt sie nur an und entscheidet nichts danach. Ohne Tibber-App bleiben die Preisanzeigen leer.
 

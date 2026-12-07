@@ -125,10 +125,11 @@
     "prices_range": "Today __min__ to __max__ ct · cheapest hour __min_at__, most expensive __max_at__",
     "prices_green": "up to __ct__ ct",
     "prices_yellow": "up to __ct__ ct",
-    "prices_orange": "above __ct__ ct",
+    "prices_orange": "up to __ct__ ct",
     "prices_tomorrow": "Tomorrow",
     "prices_tomorrow_pending": "Prices for tomorrow are available from about 1 pm.",
     "prices_none": "No prices: is the Tibber app installed and set up?",
-    "prices_aria": "Electricity price per hour, today and tomorrow"
+    "prices_aria": "Electricity price per hour, today and tomorrow, with price lines",
+    "prices_red": "above __ct__ ct"
   }
 }

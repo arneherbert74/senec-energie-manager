@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <style>
-    :root { --green: #3FB37F; --yellow: #F2C230; --orange: #F08A3C; }
+    :root { --green: #3FB37F; --yellow: #F2C230; --orange: #F08A3C; --red: #E5484D; }
     body { margin: 0; }
     .wrap { display: flex; flex-direction: column; gap: 12px; }
     .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; }
@@ -11,8 +11,16 @@
     .now { margin: 0; font-size: 13px; color: var(--homey-text-color-light, #777); }
     .now strong { font-size: 15px; color: var(--homey-text-color, #222); }
     .range { margin: 0; font-size: 13px; color: var(--homey-text-color-light, #777); }
-    .chart { height: 140px; display: flex; align-items: flex-end; gap: 2px;
-             border-bottom: 1px solid var(--homey-line-color, #ccc); }
+    .plot { display: flex; gap: 6px; }
+    .yaxis { position: relative; width: 38px; height: 140px; flex: none;
+             font-size: 11px; color: var(--homey-text-color-light, #777); }
+    .yaxis span { position: absolute; right: 0; transform: translateY(50%); white-space: nowrap; }
+    .area { position: relative; flex: 1 1 auto; min-width: 0; height: 140px;
+            border-bottom: 1px solid var(--homey-line-color, #ccc); }
+    .chart { position: absolute; inset: 0; display: flex; align-items: flex-end; gap: 2px; }
+    .gridline { position: absolute; left: 0; right: 0; pointer-events: none;
+                border-top: 1px dashed var(--homey-text-color-light, #777); opacity: 0.45; }
+    .axis { margin-left: 44px; }
     .bar { flex: 1 1 0; min-width: 0; border-radius: 2px 2px 0 0; }
     .bar.past { opacity: 0.4; }
     .bar.now { outline: 2px solid var(--homey-text-color, #222); outline-offset: 1px; }
@@ -32,7 +40,12 @@
     </div>
     <p id="range" class="range"></p>
     <div>
-      <div id="chart" class="chart" role="img"></div>
+      <div class="plot">
+        <div id="yaxis" class="yaxis" aria-hidden="true"></div>
+        <div id="area" class="area">
+          <div id="chart" class="chart" role="img"></div>
+        </div>
+      </div>
       <div id="axis" class="axis" aria-hidden="true"></div>
     </div>
     <div id="legend" class="legend"></div>
@@ -55,15 +68,23 @@
 
       let settings = {};
       try { settings = Homey.getSettings() || {}; } catch (e) { settings = {}; }
-      const greenMax = Number.isFinite(Number(settings.green_max)) ? Number(settings.green_max) : 20;
-      const yellowMax = Number.isFinite(Number(settings.yellow_max)) ? Number(settings.yellow_max) : 40;
-      const color = (ct) => (ct <= greenMax ? 'var(--green)' : ct <= yellowMax ? 'var(--yellow)' : 'var(--orange)');
+      const limit = (value, fallback) => (Number.isFinite(Number(value)) && value !== null && value !== '' ? Number(value) : fallback);
+      const greenMax = limit(settings.green_max, 25);
+      const yellowMax = limit(settings.yellow_max, 45);
+      const orangeMax = limit(settings.orange_max, 65);
+      const color = (ct) => {
+        if (ct <= greenMax) return 'var(--green)';
+        if (ct <= yellowMax) return 'var(--yellow)';
+        if (ct <= orangeMax) return 'var(--orange)';
+        return 'var(--red)';
+      };
 
       // Legende einmal, mit den eingestellten Grenzen
       const legend = [
         ['var(--green)', t('widget.prices_green', `bis ${greenMax} ct`, { ct: greenMax })],
         ['var(--yellow)', t('widget.prices_yellow', `bis ${yellowMax} ct`, { ct: yellowMax })],
-        ['var(--orange)', t('widget.prices_orange', `über ${yellowMax} ct`, { ct: yellowMax })],
+        ['var(--orange)', t('widget.prices_orange', `bis ${orangeMax} ct`, { ct: orangeMax })],
+        ['var(--red)', t('widget.prices_red', `über ${orangeMax} ct`, { ct: orangeMax })],
       ];
       $('legend').replaceChildren(...legend.map(([c, text]) => {
         const s = document.createElement('span');
@@ -80,6 +101,8 @@
       function render(data) {
         if (!data || !data.available) {
           $('chart').replaceChildren();
+          $('yaxis').replaceChildren();
+          $('area').querySelectorAll('.gridline').forEach((el) => el.remove());
           $('axis').replaceChildren();
           $('now').textContent = '';
           $('range').textContent = '';
@@ -105,7 +128,26 @@
           })
           : '';
 
-        const top = Math.max(1, ...list.map((p) => p.ct));
+        // Skala bis zur naechsten Preislinie ueber dem Hoechstpreis: Linien alle 20 ct, bei niedrigen Preisen alle 10 ct
+        const highest = Math.max(1, ...list.map((p) => p.ct));
+        const step = highest > 40 ? 20 : 10;
+        const top = Math.ceil(highest / step) * step;
+        const yaxis = $('yaxis');
+        const area = $('area');
+        yaxis.replaceChildren();
+        area.querySelectorAll('.gridline').forEach((el) => el.remove());
+        for (let v = step; v <= top; v += step) {
+          const bottom = `${(v / top) * 100}%`;
+          const label = document.createElement('span');
+          label.style.bottom = bottom;
+          label.textContent = `${v} ct`;
+          yaxis.append(label);
+          const line = document.createElement('div');
+          line.className = 'gridline';
+          line.style.bottom = bottom;
+          area.append(line);
+        }
+
         const chart = $('chart');
         chart.setAttribute('aria-label', t('widget.prices_aria', 'Strompreis je Stunde, heute und morgen'));
         chart.replaceChildren(...list.map((p) => {
